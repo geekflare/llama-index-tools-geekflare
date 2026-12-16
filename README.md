@@ -1,6 +1,6 @@
 # LlamaIndex Tools Integration: Geekflare
 
-LlamaIndex tools for the [Geekflare API](https://geekflare.com): live web search (including full Google SERP results), scraping public pages to Markdown or structured JSON, page metadata, brand data, screenshots, URL-to-PDF, and website diagnostics (uptime, DNS, DNSSEC, TLS, redirects, broken links, load time, mixed content, Lighthouse).
+LlamaIndex tools for the [Geekflare API](https://geekflare.com): live web search (including full Google SERP results), scraping public pages to Markdown or structured JSON, crawling and mapping whole sites, scraping long URL lists in the background, page metadata, brand data, screenshots, URL-to-PDF, and website diagnostics (uptime, DNS, DNSSEC, TLS, redirects, broken links, load time, mixed content, Lighthouse).
 
 Built on the official Python SDK, [`geekflare-api`](https://pypi.org/project/geekflare-api/).
 
@@ -64,6 +64,25 @@ geekflare.search(
 )
 
 geekflare.scrape("https://example.com", formats=["markdown"])
+
+# Map a site, then crawl one section of it
+geekflare.map_site("https://docs.example.com", allow_patterns=["/guides/*"])
+geekflare.crawl(
+    "https://docs.example.com/guides/", allow_patterns=["/guides/*"], max_pages=50
+)
+```
+
+Scrape a list of URLs in the background:
+
+```python
+import time
+
+job = geekflare.scrape_async(["https://example.com/a", "https://example.com/b"])
+
+while (status := geekflare.scrape_async_status(job["id"]))["status"] in ("queued", "running"):
+    time.sleep(5)
+
+pages = geekflare.scrape_async_status(job["id"], include_content=True)["results"]
 ```
 
 ## Tools
@@ -72,6 +91,11 @@ geekflare.scrape("https://example.com", formats=["markdown"])
 | --- | --- |
 | `search` | Web, news, or image search; `serp=True` returns the full Google results page (AI Overview, People Also Ask) by country or city |
 | `scrape` | Page content as Markdown, text, HTML, or JSON; `template="product"` or `"contact"` for structured data |
+| `scrape_async` | Scrape up to 10,000 URLs as one background job |
+| `scrape_async_status` | Job progress and results; `include_content=True` returns the pages |
+| `scrape_async_cancel` | Cancel a job that has not finished |
+| `crawl` | Content of a site's pages from one start URL, 20 pages by default and up to 500 |
+| `map_site` | Every URL on a site with its status code, without page content |
 | `meta_scrape` | Title, description, canonical, Open Graph, Twitter Card tags |
 | `brand` | Logos, brand colors, fonts, social profiles |
 | `screenshot` | Viewport, full-page, or element screenshot (hosted image URL) |
@@ -90,7 +114,7 @@ Each tool returns the API's JSON response as a dict. API errors raise `Geekflare
 
 ## Notes
 
-- Every call spends Geekflare credits on your account; see [pricing](https://geekflare.com/pricing/).
+- Every call spends Geekflare credits on your account, and crawling and async scraping are charged per page; see [pricing](https://geekflare.com/pricing/).
 - Use the tools for publicly accessible pages only.
 - The tools send the URLs, queries, and options you pass to `api.geekflare.com`. See the [Geekflare privacy policy](https://geekflare.com/privacy/).
 
