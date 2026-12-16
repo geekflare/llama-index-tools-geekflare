@@ -4,17 +4,17 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-tools-geekflare"
-version = "0.1.0"
-description = "LlamaIndex tools for Geekflare: web search, Google SERP, scraping, screenshots, PDFs, brand data, and website diagnostics."
+version = "0.2.0"
+description = "LlamaIndex tools for Geekflare: web search, Google SERP, scraping, crawling, screenshots, PDFs, brand data, and website diagnostics."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Geekflare", email = "support@geekflare.com" }]
 requires-python = ">=3.10,<4.0"
-keywords = ["llama-index", "llamaindex", "geekflare", "web search", "scraping", "screenshot", "dns", "tools"]
+keywords = ["llama-index", "llamaindex", "geekflare", "web search", "scraping", "crawling", "screenshot", "dns", "tools"]
 dependencies = [
   "llama-index-core>=0.12.0,<0.15",
-  "geekflare-api>=0.3.2",
+  "geekflare-api>=0.6.0",
 ]
 
 [project.urls]
